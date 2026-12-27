@@ -118,13 +118,15 @@ function showApp() {
         throw new Error(result.message || "No se pudo iniciar sesión.");
       }
 
-      saveLocalSession({
-        token: result.token,
-        usuario: result.usuario
-      });
+saveLocalSession({
+  token: result.token,
+  usuario: result.usuario
+});
 
-      loginForm.reset();
-      showApp();
+loginForm.reset();
+showApp();
+
+await syncPendingRecords();
 
     } catch (error) {
       loginMessage.textContent = error.message;
@@ -163,13 +165,16 @@ function showApp() {
         return false;
       }
 
-      saveLocalSession({
-        token: session.token,
-        usuario: result.usuario
-      });
+saveLocalSession({
+  token: session.token,
+  usuario: result.usuario
+});
 
-      showApp();
-      return true;
+showApp();
+
+await syncPendingRecords();
+
+return true;
 
     } catch (error) {
       // Si no se puede contactar al servidor,
@@ -590,7 +595,7 @@ cameraForm.addEventListener("submit", async (event) => {
     window.scrollTo(0, 0);
 
     await refreshStatus();
-
+    await syncPendingRecords();
   } catch (error) {
     console.error("Error al guardar evaluación de cámaras:", error);
 
@@ -818,7 +823,7 @@ if (calibreSum !== total) {
       setDefaultDateTime();
       updateCalculations();
       await refreshStatus();
-
+      await syncPendingRecords()
     } catch (error) {
       document.getElementById("save-message").textContent =
         "No se pudo guardar el registro. Verifica el almacenamiento del navegador e inténtalo nuevamente.";
@@ -855,6 +860,103 @@ if (calibreSum !== total) {
     ? `${pending} pendiente(s)`
     : "Con conexión";
 }
+
+  // ==========================================
+  // SINCRONIZAR REGISTROS PENDIENTES CON GOOGLE SHEETS
+  // ==========================================
+
+  let sincronizando = false;
+
+  async function syncPendingRecords() {
+    if (sincronizando || !navigator.onLine) {
+      return;
+    }
+
+    const session = getLocalSession();
+
+    if (!session || !session.token || !session.usuario) {
+      return;
+    }
+
+    sincronizando = true;
+
+    try {
+      const pendientes = await window.SIGDatabase.getPending();
+
+      if (pendientes.length === 0) {
+        return;
+      }
+
+      syncIcon.textContent = "⇧";
+      syncLabel.textContent = "Sincronizando...";
+
+      // VALIDAR SESIÓN ANTES DE ENVIAR REGISTROS
+      const validacion = await apiRequest({
+        action: "VALIDAR_SESION",
+        token: session.token
+      });
+
+      if (!validacion.success) {
+        clearLocalSession();
+        showLogin();
+
+        loginMessage.textContent =
+          "Tu sesión venció. Inicia sesión nuevamente para sincronizar los registros pendientes.";
+
+        return;
+      }
+
+      saveLocalSession({
+        token: session.token,
+        usuario: validacion.usuario
+      });
+
+      // ENVIAR LOS REGISTROS UNO POR UNO
+      for (const record of pendientes) {
+
+        if (!navigator.onLine) {
+          break;
+        }
+
+        try {
+          const resultado = await apiRequest({
+            action: "REGISTRAR",
+            token: session.token,
+            record: record
+          });
+
+          // SOLO MARCAR SI EL SERVIDOR CONFIRMA LA RECEPCIÓN
+          if (resultado.success === true) {
+            await window.SIGDatabase.markSynced(record.id);
+          } else {
+            console.warn(
+              "Registro pendiente. El servidor no confirmó su recepción:",
+              record.id,
+              resultado.message
+            );
+
+            break;
+          }
+
+        } catch (error) {
+          console.error(
+            "Error al sincronizar el registro:",
+            record.id,
+            error
+          );
+
+          break;
+        }
+      }
+
+    } catch (error) {
+      console.error("Error durante la sincronización:", error);
+
+    } finally {
+      sincronizando = false;
+      await refreshStatus();
+    }
+  }
 
   window.addEventListener("online", refreshStatus);
   window.addEventListener("offline", refreshStatus);
