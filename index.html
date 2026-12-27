@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f07818">
+  <meta name="description" content="Sistema Integral de Gestión AFV - DIGITAL">
+  <title>SIG AFV - DIGITAL</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">AFV</div>
+      <div><strong>SIG AFV - DIGITAL</strong><small>Sistema Integral de Gestión</small></div>
+    </div>
+    <button id="sync-status" class="sync-status" type="button" aria-live="polite">
+      <span id="sync-icon">☁</span><span id="sync-label">Comprobando conexión…</span>
+    </button>
+  </header>
+  <main class="container">
+    <section class="welcome">
+      <p class="eyebrow">PLATAFORMA CORPORATIVA</p>
+      <h1>Gestión operativa integrada</h1>
+      <p>Acceso centralizado a los registros de las áreas de AFV.</p>
+    </section>
+    <section class="panel">
+      <h2>Áreas del sistema</h2>
+      <p class="muted">Los módulos y formatos se habilitarán progresivamente según los documentos y requisitos aprobados por cada área.</p>
+      <div class="area-grid">
+        <article class="area-card"><span>01</span><h3>Calidad</h3><p>Módulo en preparación</p></article>
+        <article class="area-card"><span>02</span><h3>Producción</h3><p>Módulo en preparación</p></article>
+        <article class="area-card"><span>03</span><h3>Almacenes</h3><p>Módulo en preparación</p></article>
+        <article class="area-card"><span>04</span><h3>Saneamientos</h3><p>Módulo en preparación</p></article>
+        <article class="area-card"><span>05</span><h3>GDT</h3><p>Módulo en preparación</p></article>
+        <article class="area-card"><span>06</span><h3>SSOMA</h3><p>Módulo en preparación</p></article>
+      </div>
+    </section>
+    <section class="notice">
+      <strong>Modo de funcionamiento</strong>
+      <p>Los formularios previamente disponibles podrán llenarse y guardarse sin internet. La consulta de reportes requiere conexión.</p>
+    </section>
+    <p class="footnote">Versión inicial de estructura. El acceso de usuarios y la conexión con la base de datos se habilitarán después de configurar el backend.</p>
+  </main>
+  <script src="assets/js/database.js"></script>
+  <script src="assets/js/offline.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
