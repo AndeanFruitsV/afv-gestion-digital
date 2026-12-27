@@ -245,12 +245,49 @@ function showApp() {
   };
 
   // NAVEGACIÓN ENTRE PANTALLAS
-  document.getElementById("open-quality").addEventListener("click", () => {
+  document.getElementById("open-quality").addEventListener("click", async () => {
+  const session = getLocalSession();
+
+  if (!session || !session.token || !session.usuario) {
+    showLogin();
+    return;
+  }
+
+  const permisos = session.usuario.permisos;
+
+  // Si no hay internet, utilizar los permisos guardados al iniciar sesión.
+  if (!navigator.onLine) {
+    if (!permisos?.RECEPCION_MP?.puedeVer) {
+      alert("No tienes autorización para ingresar al módulo de Calidad.");
+      return;
+    }
+
     home.hidden = true;
     quality.hidden = false;
     window.scrollTo(0, 0);
-  });
+    return;
+  }
 
+  try {
+    const respuesta = await apiRequest({
+      action: "VERIFICAR_ACCESO",
+      token: session.token,
+      modulo: "RECEPCION_MP"
+    });
+
+    if (!respuesta.success || !respuesta.autorizado) {
+      alert(respuesta.message || "No tienes autorización para ingresar.");
+      return;
+    }
+
+    home.hidden = true;
+    quality.hidden = false;
+    window.scrollTo(0, 0);
+
+  } catch (error) {
+    alert("No se pudo verificar tu autorización. Comprueba tu conexión e inténtalo nuevamente.");
+  }
+});
   document.getElementById("back-home").addEventListener("click", () => {
     quality.hidden = true;
     home.hidden = false;
