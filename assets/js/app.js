@@ -334,17 +334,25 @@ function showApp() {
 
         info.append(title, detail);
 
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className =
-          action === "reception" ? "format-open-button" : "format-state";
+        
+const button = document.createElement("button");
+button.type = "button";
+button.className =
+  action === "reception" || action === "cameras"
+    ? "format-open-button"
+    : "format-state";
 
-        button.textContent =
-          action === "reception" ? "Abrir formulario →" : "Por implementar";
+button.textContent =
+  action === "reception" || action === "cameras"
+    ? "Abrir formulario →"
+    : "Por implementar";
 
-        if (action === "reception") {
-          button.addEventListener("click", openReception);
-        }
+if (action === "reception") {
+  button.addEventListener("click", openReception);
+} else if (action === "cameras") {
+  button.addEventListener("click", openCameraEvaluation);
+}
+
 
         card.append(icon, info, button);
         list.appendChild(card);
@@ -370,6 +378,12 @@ function showApp() {
     formats.hidden = false;
     window.scrollTo(0, 0);
   });
+
+document.getElementById("back-camera-form").addEventListener("click", () => {
+  document.getElementById("camera-form-view").hidden = true;
+  formats.hidden = false;
+  window.scrollTo(0, 0);
+});
 
   // FORMULARIO DE RECEPCIÓN DE MATERIA PRIMA
   const form = document.getElementById("reception-form");
@@ -402,6 +416,32 @@ const percentageInputs = [
     updateCalculations();
     window.scrollTo(0, 0);
   }
+
+function openCameraEvaluation() {
+  formats.hidden = true;
+  formView.hidden = true;
+
+  const cameraView = document.getElementById("camera-form-view");
+  cameraView.hidden = false;
+
+  const now = new Date();
+  const localDate = new Date(
+    now.getTime() - now.getTimezoneOffset() * 60000
+  );
+
+  document.getElementById("camera-date").value =
+    localDate.toISOString().slice(0, 10);
+
+  document.getElementById("camera-time").value =
+    localDate.toISOString().slice(11, 16);
+
+  const session = getLocalSession();
+
+  document.getElementById("camera-analyst").value =
+    session?.usuario?.nombre || "";
+
+  window.scrollTo(0, 0);
+}
 
   function setDefaultDateTime() {
     const now = new Date();
