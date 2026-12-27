@@ -58,23 +58,25 @@
     return await response.json();
   }
 
-  function showLogin() {
-    loginView.hidden = false;
-    home.hidden = true;
-    quality.hidden = true;
+function showLogin() {
+  loginView.hidden = false;
+  home.hidden = true;
+  quality.hidden = true;
 
-    if (syncStatus) syncStatus.hidden = true;
-  }
+  if (syncStatus) syncStatus.hidden = true;
+  logoutButton.hidden = true;
+}
 
-  function showApp() {
-    loginView.hidden = true;
-    home.hidden = false;
-    quality.hidden = true;
+function showApp() {
+  loginView.hidden = true;
+  home.hidden = false;
+  quality.hidden = true;
 
-    if (syncStatus) syncStatus.hidden = false;
+  if (syncStatus) syncStatus.hidden = false;
+  logoutButton.hidden = false;
 
-    refreshStatus();
-  }
+  refreshStatus();
+}
 
   // Botón de cierre de sesión
   const logoutButton = document.createElement("button");
