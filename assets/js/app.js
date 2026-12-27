@@ -506,7 +506,103 @@ function openCameraEvaluation() {
   window.scrollTo(0, 0);
 }
 
+  // ==========================================
+// GUARDAR EVALUACIÓN DE CÁMARAS EN INDEXEDDB
+// ==========================================
+
+const cameraForm = document.getElementById("camera-evaluation-form");
+
+cameraForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  if (!cameraForm.reportValidity()) {
+    return;
+  }
+
+  const saveButton = document.getElementById("save-camera-evaluation");
+
+  const lots = Array.from(
+    document.querySelectorAll("#camera-lots-container .camera-lot-card")
+  );
+
+  if (lots.length === 0) {
+    alert("Agrega por lo menos un lote para guardar la evaluación.");
+    return;
+  }
+
+  saveButton.disabled = true;
+  saveButton.textContent = "Guardando...";
+
+  try {
+    const lotData = lots.map((lot, index) => {
+      const maduro = Number(lot.querySelector(".camera-mature").value) || 0;
+      const pinto = Number(lot.querySelector(".camera-pinto").value) || 0;
+      const verde = Number(lot.querySelector(".camera-green").value) || 0;
+
+      const totalUnidades = maduro + pinto + verde;
+
+      return {
+        lote: index + 1,
+        fruto: lot.querySelector(".camera-fruit").value.trim(),
+        variedad: lot.querySelector(".camera-variety").value.trim(),
+        fechaIngreso: lot.querySelector(".camera-entry-date").value,
+        pesoNetoKg: Number(lot.querySelector(".camera-net-weight").value),
+        maduro,
+        pinto,
+        verde,
+        totalUnidades,
+        porcentajeMaduro: percentage(maduro, totalUnidades),
+        porcentajePinto: percentage(pinto, totalUnidades),
+        porcentajeVerde: percentage(verde, totalUnidades)
+      };
+    });
+
+    const record = {
+      id: window.crypto?.randomUUID
+        ? window.crypto.randomUUID()
+        : `CAM-${Date.now()}-${Math.floor(Math.random() * 100000)}`,
+
+      formType: "EVALUACION_CAMARAS",
+
+      createdAt: new Date().toISOString(),
+
+      status: "PENDIENTE_SINCRONIZACION",
+
+      data: {
+        fecha: document.getElementById("camera-date").value,
+        hora: document.getElementById("camera-time").value,
+        analista: document.getElementById("camera-analyst").value.trim(),
+        camara: document.getElementById("camera-number").value,
+        lotes: lotData
+      }
+    };
+
+    await window.SIGDatabase.savePending(record);
+
+    alert("Evaluación de cámaras guardada correctamente en este dispositivo.");
+
+    cameraForm.reset();
+
+    document.getElementById("camera-lots-container").replaceChildren();
+
+    document.getElementById("camera-form-view").hidden = true;
+    formats.hidden = false;
+
+    window.scrollTo(0, 0);
+
+    await refreshStatus();
+
+  } catch (error) {
+    console.error("Error al guardar evaluación de cámaras:", error);
+
+    alert("No se pudo guardar la evaluación. Intenta nuevamente.");
+  } finally {
+    saveButton.disabled = false;
+    saveButton.textContent = "Guardar evaluación";
+  }
+});
   function setDefaultDateTime() {
+    
     const now = new Date();
     const localDate = new Date(
       now.getTime() - now.getTimezoneOffset() * 60000
