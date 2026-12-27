@@ -1,10 +1,13 @@
-# SIG AFV - DIGITAL | Módulo de Calidad
+# SIG AFV - DIGITAL
 
-Interfaz inicial organizada por categorías:
-- Reportes de materia prima: Evaluación de recepción de MP, Evaluación de cámaras y Monitoreo de inyección de etileno.
-- Reportes de acondicionado: Evaluación de corte y Verificación de balanzas.
-- Reportes de producto terminado: categoría preparada, formatos pendientes.
+## Flujo de navegación
+1. Página principal corporativa con las seis áreas.
+2. Al seleccionar Calidad, se abre el módulo de Calidad.
+3. Calidad se organiza en categorías: Materia Prima, Acondicionado y Producto Terminado.
+4. Cada categoría muestra sus formatos.
 
-Esta versión implementa navegación entre categorías y listado de formatos. No implementa aún autenticación, formularios funcionales, guardado de registros ni sincronización real con Google Sheets. No usar para registros productivos hasta completar y probar esas funciones.
+## Estado de esta versión
+La página principal original se conserva y se conecta con la nueva pantalla de Calidad. La navegación y la estructura visual están implementadas. Los formularios funcionales, autenticación, guardado offline de registros y sincronización real con Google Sheets aún están pendientes. No utilizar para registros productivos hasta implementar y probar esas funciones.
 
-Publicación: GitHub Settings > Pages > Deploy from a branch > main > /(root).
+## GitHub Pages
+Settings > Pages > Deploy from a branch > `main` > `/ (root)`.

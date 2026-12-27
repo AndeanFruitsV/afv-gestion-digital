@@ -1,11 +1,45 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f07818"><title>Calidad | SIG AFV - DIGITAL</title><link rel="manifest" href="manifest.json"><link rel="stylesheet" href="assets/css/styles.css"></head><body>
-<header class="topbar"><a class="brand" href="./"><span class="brand-mark">AFV</span><span><strong>SIG AFV - DIGITAL</strong><small>Sistema Integral de Gestión</small></span></a><div class="top-actions"><span class="module-tag">MÓDULO DE CALIDAD</span><button id="sync-status" class="sync-status"><span id="sync-icon">☁</span><span id="sync-label">Comprobando conexión…</span></button></div></header>
-<main class="container"><nav class="breadcrumbs"><span>SIG AFV</span><span>/</span><strong id="breadcrumb-current">Calidad</strong></nav>
-<section class="welcome"><p class="eyebrow">PORTAL DE ANALISTAS</p><h1 id="page-title">Módulo de Calidad</h1><p id="page-description">Selecciona la categoría de reportes que deseas registrar.</p></section>
-<section id="categories-view"><div class="section-heading"><div><h2>Categorías de reportes</h2><p>Formatos organizados según la etapa o tipo de control.</p></div></div><div class="category-grid">
-<button class="category-card" data-category="materia-prima"><span class="card-icon">🍃</span><span class="card-number">01</span><strong>Reportes de materia prima</strong><small>Recepción, cámaras y monitoreo de etileno</small><span class="card-footer">Ver formatos →</span></button>
-<button class="category-card" data-category="acondicionado"><span class="card-icon">⚙️</span><span class="card-number">02</span><strong>Reportes de acondicionado</strong><small>Evaluaciones y verificaciones del proceso</small><span class="card-footer">Ver formatos →</span></button>
-<button class="category-card" data-category="producto-terminado"><span class="card-icon">📦</span><span class="card-number">03</span><strong>Reportes de producto terminado</strong><small>Formatos pendientes de incorporación</small><span class="card-footer">Ver categoría →</span></button></div></section>
-<section id="formats-view" hidden><button id="back-button" class="back-button">← Volver a categorías</button><div class="section-heading"><div><h2 id="category-title"></h2><p id="category-description"></p></div></div><div id="format-list" class="format-list"></div></section>
-<section class="offline-note"><span class="offline-symbol">☁</span><div><strong>Guardado y sincronización</strong><p>Los registros podrán guardarse sin internet cuando el formulario se haya cargado previamente. Los reportes requieren conexión.</p></div></section><p class="disclaimer">Versión de construcción. El acceso de usuarios, formularios y sincronización con Google Sheets se implementarán y probarán por etapas.</p></main>
-<script src="assets/js/database.js"></script><script src="assets/js/offline.js"></script><script src="assets/js/app.js"></script></body></html>
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f07818"><meta name="description" content="Sistema Integral de Gestión AFV - DIGITAL">
+  <title>SIG AFV - DIGITAL</title><link rel="manifest" href="manifest.json"><link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="./" id="brand-home"><span class="brand-mark">AFV</span><span><strong>SIG AFV - DIGITAL</strong><small>Sistema Integral de Gestión</small></span></a>
+  <button id="sync-status" class="sync-status" type="button" aria-live="polite"><span id="sync-icon">☁</span><span id="sync-label">Comprobando conexión…</span></button>
+</header>
+<main class="container">
+  <section id="home-view">
+    <section class="welcome"><p class="eyebrow">PLATAFORMA CORPORATIVA</p><h1>Gestión operativa integrada</h1><p>Acceso centralizado a los registros de las áreas de AFV.</p></section>
+    <section class="panel"><h2>Áreas del sistema</h2><p class="muted">Los módulos y formatos se habilitarán progresivamente según los documentos y requisitos aprobados por cada área.</p>
+      <div class="area-grid">
+        <button class="area-card area-enabled" id="open-quality" type="button"><span>01</span><h3>Calidad</h3><p>Módulo disponible</p><b>Ingresar →</b></button>
+        <article class="area-card"><span>02</span><h3>Producción</h3><p>Módulo en preparación</p></article>
+        <article class="area-card"><span>03</span><h3>Almacenes</h3><p>Módulo en preparación</p></article>
+        <article class="area-card"><span>04</span><h3>Saneamientos</h3><p>Módulo en preparación</p></article>
+        <article class="area-card"><span>05</span><h3>GDT</h3><p>Módulo en preparación</p></article>
+        <article class="area-card"><span>06</span><h3>SSOMA</h3><p>Módulo en preparación</p></article>
+      </div>
+    </section>
+    <section class="notice"><strong>Modo de funcionamiento</strong><p>Los formularios previamente disponibles podrán llenarse y guardarse sin internet. La consulta de reportes requiere conexión.</p></section>
+    <p class="footnote">Versión inicial de estructura. El acceso de usuarios y la conexión con la base de datos se habilitarán después de configurar el backend.</p>
+  </section>
+
+  <section id="quality-view" hidden>
+    <nav class="breadcrumbs"><button id="back-home" type="button">← Página principal</button><span>/</span><strong>Calidad</strong></nav>
+    <section class="welcome"><p class="eyebrow">PORTAL DE ANALISTAS</p><h1>Módulo de Calidad</h1><p>Selecciona la categoría de reportes que deseas registrar.</p></section>
+    <section id="quality-categories"><div class="section-heading"><div><h2>Categorías de reportes</h2><p>Formatos organizados según la etapa o tipo de control.</p></div></div>
+      <div class="quality-grid">
+        <button class="quality-card" data-category="materia-prima"><span class="quality-icon">🍃</span><span class="quality-number">01</span><strong>Reportes de materia prima</strong><small>Recepción, cámaras y monitoreo de etileno</small><b>Ver formatos →</b></button>
+        <button class="quality-card" data-category="acondicionado"><span class="quality-icon">⚙️</span><span class="quality-number">02</span><strong>Reportes de acondicionado</strong><small>Evaluaciones y verificaciones del proceso</small><b>Ver formatos →</b></button>
+        <button class="quality-card" data-category="producto-terminado"><span class="quality-icon">📦</span><span class="quality-number">03</span><strong>Reportes de producto terminado</strong><small>Formatos pendientes de incorporación</small><b>Ver categoría →</b></button>
+      </div>
+    </section>
+    <section id="quality-formats" hidden><button id="back-categories" class="back-button" type="button">← Volver a categorías</button><div class="section-heading"><div><h2 id="category-title"></h2><p id="category-description"></p></div></div><div id="format-list" class="format-list"></div></section>
+    <section class="notice"><strong>Modo de funcionamiento</strong><p>Los analistas podrán llenar y guardar registros sin internet cuando los formularios se hayan cargado previamente. Los reportes requieren conexión.</p></section>
+  </section>
+</main>
+<script src="assets/js/database.js"></script><script src="assets/js/offline.js"></script><script src="assets/js/app.js"></script>
+</body></html>
