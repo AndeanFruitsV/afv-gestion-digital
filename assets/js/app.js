@@ -144,13 +144,14 @@
     ...document.querySelectorAll(".defect-count")
   ];
 
-  const percentageInputs = [
-    ...maturityInputs,
-    ...defectInputs
-  ];
-
-  const calibreInputs = [
+ const calibreInputs = [
   ...document.querySelectorAll(".calibre-count")
+];
+
+const percentageInputs = [
+  ...maturityInputs,
+  ...defectInputs,
+  ...calibreInputs
 ];
 
   const saveButton = form.querySelector('button[type="submit"]');
@@ -313,7 +314,28 @@ if (calibreHint) {
       });
       return;
     }
+// VALIDACIÓN DE LA SUMA DE CALIBRES
+const calibreSum =
+  (Number(data.calibreMenor300) || 0) +
+  (Number(data.calibreMayor300) || 0);
 
+if (calibreSum !== total) {
+  const calibreHint = document.getElementById("calibre-validation");
+
+  if (calibreHint) {
+    calibreHint.textContent =
+      `La suma de calibres es ${calibreSum}; debe coincidir con ${total} unidades.`;
+
+    calibreHint.className = "validation-hint warning";
+
+    calibreHint.scrollIntoView({
+      behavior: "smooth",
+      block: "center"
+    });
+  }
+
+  return;
+}
     // PORCENTAJES QUE SE GUARDARÁN EN LA BASE LOCAL
    const calculations = {
   // PORCENTAJES DE MADURACIÓN
