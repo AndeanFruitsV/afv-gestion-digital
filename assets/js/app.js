@@ -8,7 +8,6 @@
 
   // AUTENTICACIÓN Y CONTROL DE SESIÓN
   // ==========================================
-
   const loginView = document.getElementById("login-view");
   const loginForm = document.getElementById("login-form");
   const loginMessage = document.getElementById("login-message");
