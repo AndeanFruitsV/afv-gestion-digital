@@ -1,38 +1,5 @@
-// Base local IndexedDB. No guarda contraseñas ni credenciales.
-(() => {
-  const DB_NAME = "sig-afv-local";
-  const DB_VERSION = 1;
-  let dbPromise;
-
-  function openDatabase() {
-    if (dbPromise) return dbPromise;
-    dbPromise = new Promise((resolve, reject) => {
-      const request = indexedDB.open(DB_NAME, DB_VERSION);
-      request.onupgradeneeded = () => {
-        const db = request.result;
-        if (!db.objectStoreNames.contains("pendingRecords")) {
-          const store = db.createObjectStore("pendingRecords", { keyPath: "id" });
-          store.createIndex("createdAt", "createdAt");
-          store.createIndex("status", "status");
-        }
-        if (!db.objectStoreNames.contains("formDefinitions")) {
-          db.createObjectStore("formDefinitions", { keyPath: "id" });
-        }
-      };
-      request.onsuccess = () => resolve(request.result);
-      request.onerror = () => reject(request.error);
-    });
-    return dbPromise;
-  }
-
-  async function countPending() {
-    const db = await openDatabase();
-    return new Promise((resolve, reject) => {
-      const request = db.transaction("pendingRecords").objectStore("pendingRecords").count();
-      request.onsuccess = () => resolve(request.result);
-      request.onerror = () => reject(request.error);
-    });
-  }
-
-  window.SIGDatabase = { openDatabase, countPending };
-})();
+(()=>{const NAME="sig-afv-local";let promise;
+function openDatabase(){if(promise)return promise;promise=new Promise((resolve,reject)=>{const r=indexedDB.open(NAME,2);r.onupgradeneeded=()=>{const db=r.result;if(!db.objectStoreNames.contains("pendingRecords")){const s=db.createObjectStore("pendingRecords",{keyPath:"id"});s.createIndex("createdAt","createdAt");s.createIndex("status","status")}if(!db.objectStoreNames.contains("formDefinitions"))db.createObjectStore("formDefinitions",{keyPath:"id"})};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});return promise}
+async function countPending(){const db=await openDatabase();return new Promise((resolve,reject)=>{const r=db.transaction("pendingRecords").objectStore("pendingRecords").count();r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
+async function savePending(record){const db=await openDatabase();return new Promise((resolve,reject)=>{const tx=db.transaction("pendingRecords","readwrite");tx.objectStore("pendingRecords").add(record);tx.oncomplete=()=>resolve(record.id);tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error)})}
+window.SIGDatabase={openDatabase,countPending,savePending}})();

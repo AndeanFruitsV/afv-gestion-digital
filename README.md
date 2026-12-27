@@ -1,13 +1,15 @@
-# SIG AFV - DIGITAL
+# SIG AFV - DIGITAL | Módulo de Calidad v3
 
-## Flujo de navegación
-1. Página principal corporativa con las seis áreas.
-2. Al seleccionar Calidad, se abre el módulo de Calidad.
-3. Calidad se organiza en categorías: Materia Prima, Acondicionado y Producto Terminado.
-4. Cada categoría muestra sus formatos.
+Se conserva la página principal de áreas del sistema y el acceso al módulo de Calidad.
 
-## Estado de esta versión
-La página principal original se conserva y se conecta con la nueva pantalla de Calidad. La navegación y la estructura visual están implementadas. Los formularios funcionales, autenticación, guardado offline de registros y sincronización real con Google Sheets aún están pendientes. No utilizar para registros productivos hasta implementar y probar esas funciones.
+## Incorporado
+- Navegación: Página principal > Calidad > Reportes de materia prima > Evaluación de recepción de MP.
+- Formulario de recepción con fecha, hora, analista, fruto, variedad, fecha de ingreso y total de unidades.
+- Maduración: cantidades por estado y porcentajes automáticos. La suma de verde + pinto + maduro debe coincidir con el total evaluado.
+- Defectos: unidades por defecto y porcentaje automático sobre el total. Los defectos se calculan independientemente porque un fruto puede presentar más de uno.
+- Calibres capturados como unidades (sin porcentaje automático hasta confirmar ese criterio).
+- °Brix, pH y resultado de evaluación.
+- Guardado local de registros en IndexedDB con identificador único y estado pendiente de sincronización.
 
-## GitHub Pages
-Settings > Pages > Deploy from a branch > `main` > `/ (root)`.
+## Importante
+Esta versión guarda el registro localmente en el navegador, pero todavía NO lo sincroniza con Google Sheets. La conexión al backend, inicio de sesión y reportes no están habilitados. No usar aún como sistema productivo oficial.

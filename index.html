@@ -38,6 +38,48 @@
       </div>
     </section>
     <section id="quality-formats" hidden><button id="back-categories" class="back-button" type="button">← Volver a categorías</button><div class="section-heading"><div><h2 id="category-title"></h2><p id="category-description"></p></div></div><div id="format-list" class="format-list"></div></section>
+    <section id="reception-form-view" hidden>
+      <button id="back-formats" class="back-button" type="button">← Volver a formatos</button>
+      <div class="section-heading"><div><h2>Evaluación de recepción de MP</h2><p>Registra la muestra evaluada. Los porcentajes se calculan automáticamente sobre el total de unidades.</p></div></div>
+      <form id="reception-form" class="evaluation-form">
+        <div class="form-section"><h3>Datos de evaluación</h3><div class="form-grid">
+          <label>Fecha<input type="date" name="fecha" id="fecha-eval" required></label>
+          <label>Hora<input type="time" name="hora" id="hora-eval" required></label>
+          <label>Analista<input type="text" name="analista" placeholder="Nombre del analista" required></label>
+          <label>Fruto<input type="text" name="fruto" placeholder="Ej. Mango" required></label>
+          <label>Variedad<input type="text" name="variedad" placeholder="Ej. Kent" required></label>
+          <label>Fecha de ingreso<input type="date" name="fechaIngreso" required></label>
+          <label class="sample-total">Total de unidades evaluadas<input type="number" name="totalUnidades" id="total-unidades" min="1" step="1" placeholder="Ej. 10" required><small>Este valor será la base para todos los porcentajes.</small></label>
+        </div></div>
+        <div class="form-section"><h3>Estado de maduración</h3><p class="form-help">Ingresa cuántas unidades corresponden a cada estado. La suma debe coincidir con el total evaluado.</p>
+          <div class="calculation-table"><div class="calc-head"><span>Condición</span><span>Unidades</span><span>Porcentaje</span></div>
+            <div class="calc-row"><strong>Verde</strong><input type="number" name="maduracionVerde" class="count-input maturity-count" min="0" step="1" value="0"><output data-percent="maduracionVerde">0 %</output></div>
+            <div class="calc-row"><strong>Pinto</strong><input type="number" name="maduracionPinto" class="count-input maturity-count" min="0" step="1" value="0"><output data-percent="maduracionPinto">0 %</output></div>
+            <div class="calc-row"><strong>Maduro</strong><input type="number" name="maduracionMaduro" class="count-input maturity-count" min="0" step="1" value="0"><output data-percent="maduracionMaduro">0 %</output></div>
+          </div><p id="maturity-validation" class="validation-hint">Ingresa el total y distribuye las unidades por estado.</p>
+        </div>
+        <div class="form-section"><h3>Calibres</h3><div class="form-grid two-col">
+          <label>Menor de 300 mm (unidades)<input type="number" name="calibreMenor300" min="0" step="1" value="0"></label>
+          <label>Mayor de 300 mm (unidades)<input type="number" name="calibreMayor300" min="0" step="1" value="0"></label>
+        </div></div>
+        <div class="form-section"><h3>Defectos</h3><p class="form-help">Registra las unidades que presentan cada defecto. Una misma fruta puede presentar más de un defecto; cada porcentaje se calcula de forma independiente.</p>
+          <div class="calculation-table"><div class="calc-head"><span>Defecto</span><span>Unidades afectadas</span><span>Porcentaje</span></div>
+            <div class="calc-row"><strong>Daño mecánico</strong><input type="number" name="defectoDanoMecanico" class="count-input defect-count" min="0" step="1" value="0"><output data-percent="defectoDanoMecanico">0 %</output></div>
+            <div class="calc-row"><strong>Russet</strong><input type="number" name="defectoRusset" class="count-input defect-count" min="0" step="1" value="0"><output data-percent="defectoRusset">0 %</output></div>
+            <div class="calc-row"><strong>Mosca de la fruta</strong><input type="number" name="defectoMosca" class="count-input defect-count" min="0" step="1" value="0"><output data-percent="defectoMosca">0 %</output></div>
+            <div class="calc-row"><strong>Mancha por látex</strong><input type="number" name="defectoLatex" class="count-input defect-count" min="0" step="1" value="0"><output data-percent="defectoLatex">0 %</output></div>
+            <div class="calc-row"><strong>Otros</strong><input type="number" name="defectoOtros" class="count-input defect-count" min="0" step="1" value="0"><output data-percent="defectoOtros">0 %</output></div>
+          </div>
+          <label class="full-label">Detalle de otros defectos (si corresponde)<input type="text" name="detalleOtros" placeholder="Especificar"></label>
+        </div>
+        <div class="form-section"><h3>Análisis fisicoquímico</h3><div class="form-grid two-col">
+          <label>°Brix<input type="number" name="brix" min="0" step="0.1" placeholder="Ej. 8.5"></label>
+          <label>pH<input type="number" name="ph" min="0" max="14" step="0.01" placeholder="Ej. 3.50"></label>
+        </div></div>
+        <div class="form-section"><h3>Resultado de evaluación</h3><label class="result-field">Resultado<select name="resultado" required><option value="">Seleccionar resultado</option><option>OBSERVADO</option><option>APROBADO</option><option>RECHAZADO</option></select></label></div>
+        <div class="form-actions"><p id="save-message" role="status">El registro se guardará en este dispositivo. La sincronización con Sheets se habilitará al configurar el backend.</p><button type="submit" class="primary-button">Guardar registro</button></div>
+      </form>
+    </section>
     <section class="notice"><strong>Modo de funcionamiento</strong><p>Los analistas podrán llenar y guardar registros sin internet cuando los formularios se hayan cargado previamente. Los reportes requieren conexión.</p></section>
   </section>
 </main>
