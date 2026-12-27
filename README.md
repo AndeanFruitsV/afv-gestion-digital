@@ -1,18 +1,10 @@
-# SIG AFV - DIGITAL
+# SIG AFV - DIGITAL | Módulo de Calidad
 
-Sistema Integral de Gestión AFV - DIGITAL.
+Interfaz inicial organizada por categorías:
+- Reportes de materia prima: Evaluación de recepción de MP, Evaluación de cámaras y Monitoreo de inyección de etileno.
+- Reportes de acondicionado: Evaluación de corte y Verificación de balanzas.
+- Reportes de producto terminado: categoría preparada, formatos pendientes.
 
-## Estructura inicial
-- Frontend estático preparado para GitHub Pages.
-- PWA con Service Worker para cachear la estructura de la aplicación.
-- IndexedDB como base local inicial para registros pendientes y definiciones de formularios.
-- Backend inicial de Google Apps Script, aún no habilitado para recibir registros reales.
+Esta versión implementa navegación entre categorías y listado de formatos. No implementa aún autenticación, formularios funcionales, guardado de registros ni sincronización real con Google Sheets. No usar para registros productivos hasta completar y probar esas funciones.
 
-## Funcionamiento offline acordado
-Los usuarios podrán llenar y guardar registros sin internet, siempre que la aplicación y el formulario correspondiente se hayan cargado previamente en el dispositivo. Los reportes requieren conexión. Al recuperar internet, los registros pendientes se enviarán al servidor cuando la sincronización esté implementada y probada.
-
-## Publicación
-En GitHub: Settings > Pages > Build and deployment > Deploy from a branch > `main` > `/ (root)`.
-
-## Importante
-Esta es una estructura de arranque, no una aplicación productiva. No contiene autenticación funcional ni sincronización real con Google Sheets. No introducir contraseñas, claves, datos personales ni credenciales en el repositorio.
+Publicación: GitHub Settings > Pages > Deploy from a branch > main > /(root).
