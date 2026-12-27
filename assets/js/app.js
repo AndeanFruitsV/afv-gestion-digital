@@ -6,7 +6,9 @@
   const formView = document.getElementById("reception-form-view");
   const list = document.getElementById("format-list");
 
-  // ==========================================
+  // ==========================================["Evaluación de cámaras",
+ "Control de maduración por cámara, variedad y fecha de ingreso.",
+ "cameras"],
   // AUTENTICACIÓN Y CONTROL DE SESIÓN
   // ==========================================
 
