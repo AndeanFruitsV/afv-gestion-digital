@@ -398,26 +398,28 @@ if (calibreSum !== total) {
   const syncIcon = document.getElementById("sync-icon");
   const syncLabel = document.getElementById("sync-label");
 
-  async function refreshStatus() {
-    if (!navigator.onLine) {
-      syncIcon.textContent = "☁";
-      syncLabel.textContent = "Sin conexión";
-      return;
-    }
+ async function refreshStatus() {
+  let pending = 0;
 
-    let pending = 0;
-
-    try {
-      pending = await window.SIGDatabase.countPending();
-    } catch (error) {
-      console.error("No se pudo consultar la cola local:", error);
-    }
-
-    syncIcon.textContent = pending ? "⇧" : "✓";
-    syncLabel.textContent = pending
-      ? `${pending} pendiente(s)`
-      : "Con conexión";
+  try {
+    pending = await window.SIGDatabase.countPending();
+  } catch (error) {
+    console.error("No se pudo consultar la cola local:", error);
   }
+
+  if (!navigator.onLine) {
+    syncIcon.textContent = "☁";
+    syncLabel.textContent = pending
+      ? `Sin conexión · ${pending} pendiente(s)`
+      : "Sin conexión";
+    return;
+  }
+
+  syncIcon.textContent = pending ? "⇧" : "✓";
+  syncLabel.textContent = pending
+    ? `${pending} pendiente(s)`
+    : "Con conexión";
+}
 
   window.addEventListener("online", refreshStatus);
   window.addEventListener("offline", refreshStatus);
