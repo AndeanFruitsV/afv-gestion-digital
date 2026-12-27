@@ -1,4 +1,4 @@
-const CACHE_NAME = "sig-afv-shell-v5";
+const CACHE_NAME = "sig-afv-shell-v6";
 const APP_FILES = [
   "./",
   "./index.html",
@@ -66,4 +66,3 @@ self.addEventListener("fetch", event => {
   );
 });
 
-});
