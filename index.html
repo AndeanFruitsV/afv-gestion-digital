@@ -58,10 +58,47 @@
             <div class="calc-row"><strong>Maduro</strong><input type="number" name="maduracionMaduro" class="count-input maturity-count" min="0" step="1" value="0"><output data-percent="maduracionMaduro">0 %</output></div>
           </div><p id="maturity-validation" class="validation-hint">Ingresa el total y distribuye las unidades por estado.</p>
         </div>
-        <div class="form-section"><h3>Calibres</h3><div class="form-grid two-col">
-          <label>Menor de 300 mm (unidades)<input type="number" name="calibreMenor300" min="0" step="1" value="0"></label>
-          <label>Mayor de 300 mm (unidades)<input type="number" name="calibreMayor300" min="0" step="1" value="0"></label>
-        </div></div>
+        <div class="form-section">
+  <h3>Calibres</h3>
+
+  <div class="calculation-table">
+    <div class="calc-head">
+      <span>Calibre</span>
+      <span>Unidades</span>
+      <span>Porcentaje</span>
+    </div>
+
+    <div class="calc-row">
+      <strong>Menor de 300 mm</strong>
+      <input
+        type="number"
+        name="calibreMenor300"
+        class="count-input calibre-count"
+        min="0"
+        step="1"
+        value="0"
+      >
+      <output data-percent="calibreMenor300">0 %</output>
+    </div>
+
+    <div class="calc-row">
+      <strong>Mayor de 300 mm</strong>
+      <input
+        type="number"
+        name="calibreMayor300"
+        class="count-input calibre-count"
+        min="0"
+        step="1"
+        value="0"
+      >
+      <output data-percent="calibreMayor300">0 %</output>
+    </div>
+  </div>
+
+  <p id="calibre-validation" class="validation-hint">
+    La suma de ambos calibres debe coincidir con el total evaluado.
+  </p>
+</div>
         <div class="form-section"><h3>Defectos</h3><p class="form-help">Registra las unidades que presentan cada defecto. Una misma fruta puede presentar más de un defecto; cada porcentaje se calcula de forma independiente.</p>
           <div class="calculation-table"><div class="calc-head"><span>Defecto</span><span>Unidades afectadas</span><span>Porcentaje</span></div>
             <div class="calc-row"><strong>Daño mecánico</strong><input type="number" name="defectoDanoMecanico" class="count-input defect-count" min="0" step="1" value="0"><output data-percent="defectoDanoMecanico">0 %</output></div>
