@@ -165,5 +165,71 @@
     <section class="notice"><strong>Modo de funcionamiento</strong><p>Los analistas podrán llenar y guardar registros sin internet cuando los formularios se hayan cargado previamente. Los reportes requieren conexión.</p></section>
   </section>
 </main>
+  
+<!-- EVALUACIÓN DE CÁMARAS -->
+<section id="camera-form-view" hidden>
+  <div class="section-header">
+    <button type="button" id="back-camera-form" class="btn-secondary">
+      ← Volver
+    </button>
+    <h2>Evaluación de cámaras</h2>
+    <p>Registro de evaluación de fruta por cámara y lote.</p>
+  </div>
+
+  <form id="camera-evaluation-form">
+
+    <div class="form-section">
+      <h3>Datos generales</h3>
+
+      <div class="form-grid">
+        <label>
+          Fecha
+          <input type="date" id="camera-date" required>
+        </label>
+
+        <label>
+          Hora
+          <input type="time" id="camera-time" required>
+        </label>
+
+        <label>
+          Analista
+          <input type="text" id="camera-analyst" readonly required>
+        </label>
+
+        <label>
+          Cámara
+          <select id="camera-number" required>
+            <option value="">Seleccionar cámara</option>
+            <option value="CAMARA 01">Cámara 01</option>
+            <option value="CAMARA 02">Cámara 02</option>
+            <option value="CAMARA 03">Cámara 03</option>
+            <option value="CAMARA 04">Cámara 04</option>
+            <option value="CAMARA 05">Cámara 05</option>
+          </select>
+        </label>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <h3>Reportes por lote</h3>
+      <p>Registra cada variedad y fecha de ingreso por separado.</p>
+
+      <div id="camera-lots-container"></div>
+
+      <button type="button" id="add-camera-lot" class="btn-secondary">
+        + Agregar otro lote
+      </button>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" id="save-camera-evaluation">
+        Guardar evaluación
+      </button>
+    </div>
+
+  </form>
+</section>
+
 <script src="assets/js/database.js"></script><script src="assets/js/offline.js"></script><script src="assets/js/app.js"></script>
 </body></html>
