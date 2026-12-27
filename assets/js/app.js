@@ -20,7 +20,7 @@
 
   // La URL del backend se configurará cuando terminemos
   // la integración y preparemos el despliegue.
-  const API_URL = "";
+ const API_URL = "https://script.google.com/macros/s/AKfycbyD2hTlBJPcsP3gscnbk1T13E75LrEf-0viwVj92-3sqDMu3pKV_IUYi9MAooWke3tP/exec";
 
   function getLocalSession() {
     try {
