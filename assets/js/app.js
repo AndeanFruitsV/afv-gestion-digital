@@ -6,9 +6,6 @@
   const formView = document.getElementById("reception-form-view");
   const list = document.getElementById("format-list");
 
-  // ==========================================["Evaluación de cámaras",
- "Control de maduración por cámara, variedad y fecha de ingreso.",
- "cameras"],
   // AUTENTICACIÓN Y CONTROL DE SESIÓN
   // ==========================================
 
@@ -219,10 +216,11 @@ function showApp() {
           "Registro de evaluación durante la recepción de materia prima.",
           "reception"
         ],
-        [
-          "Evaluación de cámaras",
-          "Control de maduración por cámara, variedad y fecha de ingreso."
-        ],
+[
+  "Evaluación de cámaras",
+  "Control de maduración por cámara, variedad y fecha de ingreso.",
+  "cameras"
+],
         [
           "Monitoreo de inyección de etileno",
           "Seguimiento de ciclos, tiempos y estados de las cámaras."
@@ -417,11 +415,76 @@ const percentageInputs = [
     window.scrollTo(0, 0);
   }
 
+
+function addCameraLot() {
+  const template = document.getElementById("camera-lot-template");
+  const container = document.getElementById("camera-lots-container");
+
+  const lot = template.content.cloneNode(true);
+  const lotCard = lot.querySelector(".camera-lot-card");
+
+  const lotNumber = container.children.length + 1;
+
+  lotCard.querySelector(".camera-lot-title").textContent =
+    `Lote de evaluación ${lotNumber}`;
+
+  const mature = lotCard.querySelector(".camera-mature");
+  const pinto = lotCard.querySelector(".camera-pinto");
+  const green = lotCard.querySelector(".camera-green");
+
+  function updateLotPercentages() {
+    const matureUnits = Number(mature.value) || 0;
+    const pintoUnits = Number(pinto.value) || 0;
+    const greenUnits = Number(green.value) || 0;
+
+    const total = matureUnits + pintoUnits + greenUnits;
+
+    lotCard.querySelector(".camera-mature-percent").value =
+      total ? `${percentage(matureUnits, total).toFixed(1)} %` : "0.0 %";
+
+    lotCard.querySelector(".camera-pinto-percent").value =
+      total ? `${percentage(pintoUnits, total).toFixed(1)} %` : "0.0 %";
+
+    lotCard.querySelector(".camera-green-percent").value =
+      total ? `${percentage(greenUnits, total).toFixed(1)} %` : "0.0 %";
+  }
+
+  [mature, pinto, green].forEach(input => {
+    input.addEventListener("input", updateLotPercentages);
+  });
+
+  lotCard.querySelector(".remove-camera-lot").addEventListener("click", () => {
+    lotCard.remove();
+    renumberCameraLots();
+  });
+
+  container.appendChild(lot);
+}
+
+function renumberCameraLots() {
+  document.querySelectorAll(".camera-lot-card").forEach((lot, index) => {
+    lot.querySelector(".camera-lot-title").textContent =
+      `Lote de evaluación ${index + 1}`;
+  });
+}
+
+// BOTÓN PARA AGREGAR LOTES
+document.getElementById("add-camera-lot").addEventListener("click", () => {
+  addCameraLot();
+});
+
+// ABRIR EVALUACIÓN DE CÁMARAS
 function openCameraEvaluation() {
   formats.hidden = true;
   formView.hidden = true;
 
   const cameraView = document.getElementById("camera-form-view");
+  const lotsContainer = document.getElementById("camera-lots-container");
+
+  if (lotsContainer.children.length === 0) {
+    addCameraLot();
+  }
+
   cameraView.hidden = false;
 
   const now = new Date();
