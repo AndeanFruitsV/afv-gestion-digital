@@ -215,7 +215,88 @@
       <h3>Reportes por lote</h3>
       <p>Registra cada variedad y fecha de ingreso por separado.</p>
 
-      <div id="camera-lots-container"></div>
+     
+<div id="camera-lots-container"></div>
+
+<template id="camera-lot-template">
+  <div class="form-section camera-lot-card">
+
+    <h3 class="camera-lot-title">Lote de evaluación 1</h3>
+
+    <div class="form-grid">
+      <label>
+        Fruto
+        <input type="text" class="camera-fruit" required>
+      </label>
+
+      <label>
+        Variedad
+        <input type="text" class="camera-variety" required>
+      </label>
+
+      <label>
+        Fecha de ingreso
+        <input type="date" class="camera-entry-date" required>
+      </label>
+
+      <label>
+        Peso neto en cámara (kg)
+        <input type="number" class="camera-net-weight"
+          min="0" step="0.01" required>
+      </label>
+    </div>
+
+    <h4>Evaluación de maduración</h4>
+
+    <div class="form-grid">
+      <label>
+        Maduro (unidades)
+        <input type="number" class="camera-mature"
+          min="0" step="1" value="0" required>
+      </label>
+
+      <label>
+        Pinto (unidades)
+        <input type="number" class="camera-pinto"
+          min="0" step="1" value="0" required>
+      </label>
+
+      <label>
+        Verde (unidades)
+        <input type="number" class="camera-green"
+          min="0" step="1" value="0" required>
+      </label>
+    </div>
+
+    <h4>Porcentajes de maduración</h4>
+
+    <div class="form-grid">
+      <label>
+        Maduro (%)
+        <input type="text" class="camera-mature-percent"
+          value="0.0 %" readonly>
+      </label>
+
+      <label>
+        Pinto (%)
+        <input type="text" class="camera-pinto-percent"
+          value="0.0 %" readonly>
+      </label>
+
+      <label>
+        Verde (%)
+        <input type="text" class="camera-green-percent"
+          value="0.0 %" readonly>
+      </label>
+    </div>
+
+    <button type="button" class="remove-camera-lot btn-secondary">
+      Eliminar este lote
+    </button>
+
+  </div>
+</template>
+
 
       <button type="button" id="add-camera-lot" class="btn-secondary">
         + Agregar otro lote
