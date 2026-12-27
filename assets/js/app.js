@@ -1,75 +1,388 @@
 (() => {
-  const home=document.getElementById('home-view'), quality=document.getElementById('quality-view');
-  const categories=document.getElementById('quality-categories'), formats=document.getElementById('quality-formats');
-  const formView=document.getElementById('reception-form-view'), list=document.getElementById('format-list');
-  const catalog={
-    'materia-prima':{title:'Reportes de materia prima',description:'Selecciona el formato de evaluación de materia prima.',items:[
-      ['Evaluación de recepción de MP','Registro de evaluación durante la recepción de materia prima.','reception'],
-      ['Evaluación de cámaras','Control de maduración por cámara, variedad y fecha de ingreso.'],
-      ['Monitoreo de inyección de etileno','Seguimiento de ciclos, tiempos y estados de las cámaras.']]},
-    'acondicionado':{title:'Reportes de acondicionado',description:'Selecciona el formato correspondiente al proceso de acondicionado.',items:[
-      ['Evaluación de corte','Registro de medidas de corte, Brix y resultado.'],
-      ['Verificación de balanzas','Registro de verificación con pesa patrón.']]},
-    'producto-terminado':{title:'Reportes de producto terminado',description:'Categoría preparada para incorporar los formatos que Calidad defina.',items:[]}
+  const home = document.getElementById("home-view");
+  const quality = document.getElementById("quality-view");
+  const categories = document.getElementById("quality-categories");
+  const formats = document.getElementById("quality-formats");
+  const formView = document.getElementById("reception-form-view");
+  const list = document.getElementById("format-list");
+
+  // CATÁLOGO DE FORMATOS DE CALIDAD
+  const catalog = {
+    "materia-prima": {
+      title: "Reportes de materia prima",
+      description: "Selecciona el formato de evaluación de materia prima.",
+      items: [
+        [
+          "Evaluación de recepción de MP",
+          "Registro de evaluación durante la recepción de materia prima.",
+          "reception"
+        ],
+        [
+          "Evaluación de cámaras",
+          "Control de maduración por cámara, variedad y fecha de ingreso."
+        ],
+        [
+          "Monitoreo de inyección de etileno",
+          "Seguimiento de ciclos, tiempos y estados de las cámaras."
+        ]
+      ]
+    },
+
+    "acondicionado": {
+      title: "Reportes de acondicionado",
+      description: "Selecciona el formato correspondiente al proceso.",
+      items: [
+        ["Evaluación de corte", "Registro de medidas de corte, Brix y resultado."],
+        ["Verificación de balanzas", "Registro de verificación con pesa patrón."]
+      ]
+    },
+
+    "producto-terminado": {
+      title: "Reportes de producto terminado",
+      description: "Formatos pendientes de incorporación.",
+      items: []
+    }
   };
-  document.getElementById('open-quality').addEventListener('click',()=>{home.hidden=true;quality.hidden=false;window.scrollTo(0,0)});
-  document.getElementById('back-home').addEventListener('click',()=>{quality.hidden=true;home.hidden=false;categories.hidden=false;formats.hidden=true;formView.hidden=true;window.scrollTo(0,0)});
-  document.querySelectorAll('[data-category]').forEach(button=>button.addEventListener('click',()=>{
-    const c=catalog[button.dataset.category];document.getElementById('category-title').textContent=c.title;
-    document.getElementById('category-description').textContent=c.description;list.replaceChildren();
-    if(!c.items.length){const p=document.createElement('p');p.textContent='No hay formatos incorporados todavía.';list.append(p)}
-    c.items.forEach(([name,desc,action])=>{
-      const card=document.createElement('article');card.className='format-card';
-      const ico=document.createElement('span');ico.className='format-icon';ico.textContent='▤';
-      const info=document.createElement('div');info.className='format-info';
-      const title=document.createElement('strong');title.textContent=name;
-      const detail=document.createElement('small');detail.textContent=desc;info.append(title,detail);
-      const btn=document.createElement('button');btn.type='button';btn.className=action==='reception'?'format-open-button':'format-state';
-      btn.textContent=action==='reception'?'Abrir formulario →':'Por implementar';
-      if(action==='reception')btn.addEventListener('click',openReception);
-      card.append(ico,info,btn);list.append(card);
-    });
-    categories.hidden=true;formats.hidden=false;formView.hidden=true;window.scrollTo(0,0);
-  }));
-  document.getElementById('back-categories').addEventListener('click',()=>{formats.hidden=true;categories.hidden=false;formView.hidden=true;window.scrollTo(0,0)});
-  function openReception(){formats.hidden=true;formView.hidden=false;setDefaultDateTime();window.scrollTo(0,0)}
-  document.getElementById('back-formats').addEventListener('click',()=>{formView.hidden=true;formats.hidden=false;window.scrollTo(0,0)});
-  function setDefaultDateTime(){const now=new Date();const local=new Date(now.getTime()-now.getTimezoneOffset()*60000);document.getElementById('fecha-eval').value=local.toISOString().slice(0,10);document.getElementById('hora-eval').value=local.toISOString().slice(11,16)}
-  const total=document.getElementById('total-unidades');
-  const maturityInputs=[...document.querySelectorAll('.maturity-count')];
-  const countInputs=[...document.querySelectorAll('.count-input')];
-  function updatePercentages(){
-    const denominator=Number(total.value)||0;
-    countInputs.forEach(input=>{
-      const count=Math.max(0,Number(input.value)||0);
-      const output=document.querySelector(`[data-percent="${input.name}"]`);
-      output.textContent=denominator?`${(count/denominator*100).toFixed(1)} %`:'—';
-      input.setCustomValidity(denominator&&count>denominator?'No puede superar el total de unidades evaluadas.':'');
-    });
-    const maturitySum=maturityInputs.reduce((sum,input)=>sum+(Number(input.value)||0),0);
-    const hint=document.getElementById('maturity-validation');
-    if(!denominator){hint.textContent='Ingresa el total y distribuye las unidades por estado.';hint.className='validation-hint'}
-    else if(maturitySum===denominator){hint.textContent=`Distribución correcta: ${maturitySum} de ${denominator} unidades (100 %).`;hint.className='validation-hint valid'}
-    else{hint.textContent=`La suma de maduración es ${maturitySum}; debe coincidir con ${denominator} unidades.`;hint.className='validation-hint warning'}
-  }
-  total.addEventListener('input',updatePercentages);countInputs.forEach(input=>input.addEventListener('input',updatePercentages));
-  document.getElementById('reception-form').addEventListener('submit',async event=>{
-    event.preventDefault();const form=event.currentTarget;
-    updatePercentages();
-    if(!form.reportValidity())return;
-    const data=Object.fromEntries(new FormData(form).entries());
-    const totalUnits=Number(data.totalUnidades);
-    const maturitySum=Number(data.maduracionVerde)+Number(data.maduracionPinto)+Number(data.maduracionMaduro);
-    if(maturitySum!==totalUnits){document.getElementById('maturity-validation').scrollIntoView({behavior:'smooth',block:'center'});return}
-    const record={id:crypto.randomUUID(),formType:'EVALUACION_RECEPCION_MP',createdAt:new Date().toISOString(),status:'PENDIENTE_SINCRONIZACION',data};
-    try{
-      await window.SIGDatabase.savePending(record);
-      document.getElementById('save-message').textContent='Registro guardado en este dispositivo y pendiente de sincronización. Aún no se ha enviado a Google Sheets.';
-      form.reset();setDefaultDateTime();updatePercentages();refreshStatus();
-    }catch(error){document.getElementById('save-message').textContent='No se pudo guardar localmente. Verifica que el navegador permita almacenamiento.';console.error(error)}
+
+  // NAVEGACIÓN ENTRE PANTALLAS
+  document.getElementById("open-quality").addEventListener("click", () => {
+    home.hidden = true;
+    quality.hidden = false;
+    window.scrollTo(0, 0);
   });
-  const icon=document.getElementById('sync-icon'),label=document.getElementById('sync-label'),button=document.getElementById('sync-status');
-  async function refreshStatus(){if(!navigator.onLine){icon.textContent='☁';label.textContent='Sin conexión';return}let n=0;try{n=await window.SIGDatabase.countPending()}catch(_){}icon.textContent=n?'⇧':'✓';label.textContent=n?`${n} pendiente(s)`:'Con conexión'}
-  addEventListener('online',refreshStatus);addEventListener('offline',refreshStatus);button.addEventListener('click',refreshStatus);
-  window.SIGOffline.registerServiceWorker();refreshStatus();setDefaultDateTime();updatePercentages();
+
+  document.getElementById("back-home").addEventListener("click", () => {
+    quality.hidden = true;
+    home.hidden = false;
+    categories.hidden = false;
+    formats.hidden = true;
+    formView.hidden = true;
+    window.scrollTo(0, 0);
+  });
+
+  document.querySelectorAll("[data-category]").forEach(button => {
+    button.addEventListener("click", () => {
+      const category = catalog[button.dataset.category];
+
+      document.getElementById("category-title").textContent = category.title;
+      document.getElementById("category-description").textContent =
+        category.description;
+
+      list.replaceChildren();
+
+      if (category.items.length === 0) {
+        const message = document.createElement("p");
+        message.textContent = "No hay formatos incorporados todavía.";
+        list.appendChild(message);
+      }
+
+      category.items.forEach(([name, description, action]) => {
+        const card = document.createElement("article");
+        card.className = "format-card";
+
+        const icon = document.createElement("span");
+        icon.className = "format-icon";
+        icon.textContent = "▤";
+
+        const info = document.createElement("div");
+        info.className = "format-info";
+
+        const title = document.createElement("strong");
+        title.textContent = name;
+
+        const detail = document.createElement("small");
+        detail.textContent = description;
+
+        info.append(title, detail);
+
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className =
+          action === "reception" ? "format-open-button" : "format-state";
+
+        button.textContent =
+          action === "reception" ? "Abrir formulario →" : "Por implementar";
+
+        if (action === "reception") {
+          button.addEventListener("click", openReception);
+        }
+
+        card.append(icon, info, button);
+        list.appendChild(card);
+      });
+
+      categories.hidden = true;
+      formats.hidden = false;
+      formView.hidden = true;
+
+      window.scrollTo(0, 0);
+    });
+  });
+
+  document.getElementById("back-categories").addEventListener("click", () => {
+    formats.hidden = true;
+    categories.hidden = false;
+    formView.hidden = true;
+    window.scrollTo(0, 0);
+  });
+
+  document.getElementById("back-formats").addEventListener("click", () => {
+    formView.hidden = true;
+    formats.hidden = false;
+    window.scrollTo(0, 0);
+  });
+
+  // FORMULARIO DE RECEPCIÓN DE MATERIA PRIMA
+  const form = document.getElementById("reception-form");
+  const totalInput = document.getElementById("total-unidades");
+
+  const maturityInputs = [
+    ...document.querySelectorAll(".maturity-count")
+  ];
+
+  const defectInputs = [
+    ...document.querySelectorAll(".defect-count")
+  ];
+
+  const percentageInputs = [
+    ...maturityInputs,
+    ...defectInputs
+  ];
+
+  const calibreInputs = [
+    form.elements.calibreMenor300,
+    form.elements.calibreMayor300
+  ];
+
+  const saveButton = form.querySelector('button[type="submit"]');
+
+  function openReception() {
+    formats.hidden = true;
+    formView.hidden = false;
+    setDefaultDateTime();
+    updateCalculations();
+    window.scrollTo(0, 0);
+  }
+
+  function setDefaultDateTime() {
+    const now = new Date();
+    const localDate = new Date(
+      now.getTime() - now.getTimezoneOffset() * 60000
+    );
+
+    document.getElementById("fecha-eval").value =
+      localDate.toISOString().slice(0, 10);
+
+    document.getElementById("hora-eval").value =
+      localDate.toISOString().slice(11, 16);
+  }
+
+  function percentage(units, total) {
+    if (!total) return 0;
+    return Number(((units / total) * 100).toFixed(1));
+  }
+
+  function updateCalculations() {
+    const total = Number(totalInput.value) || 0;
+
+    // PORCENTAJES DE MADURACIÓN Y DEFECTOS
+    percentageInputs.forEach(input => {
+      const units = Number(input.value) || 0;
+      const output = document.querySelector(
+        `[data-percent="${input.name}"]`
+      );
+
+      output.textContent = total
+        ? `${percentage(units, total).toFixed(1)} %`
+        : "—";
+
+      input.setCustomValidity(
+        total && units > total
+          ? "La cantidad no puede superar el total de frutos evaluados."
+          : ""
+      );
+    });
+
+    // VALIDACIÓN DE LA SUMA DE MADURACIÓN
+    const maturitySum = maturityInputs.reduce(
+      (sum, input) => sum + (Number(input.value) || 0),
+      0
+    );
+
+    const maturityHint = document.getElementById("maturity-validation");
+
+    if (!total) {
+      maturityHint.textContent =
+        "Ingresa el total y distribuye las unidades por estado.";
+      maturityHint.className = "validation-hint";
+      totalInput.setCustomValidity("");
+    } else if (maturitySum === total) {
+      maturityHint.textContent =
+        `Distribución correcta: ${maturitySum} de ${total} unidades (100 %).`;
+      maturityHint.className = "validation-hint valid";
+      totalInput.setCustomValidity("");
+    } else {
+      maturityHint.textContent =
+        `La suma de maduración es ${maturitySum}; debe coincidir con ${total} unidades.`;
+      maturityHint.className = "validation-hint warning";
+      totalInput.setCustomValidity(
+        "La suma de verde, pinto y maduro debe coincidir con el total evaluado."
+      );
+    }
+
+    // VALIDACIÓN DE CALIBRES: NO SUPERAR EL TOTAL
+    calibreInputs.forEach(input => {
+      const units = Number(input.value) || 0;
+
+      input.setCustomValidity(
+        total && units > total
+          ? "La cantidad no puede superar el total de frutos evaluados."
+          : ""
+      );
+    });
+  }
+
+  totalInput.addEventListener("input", updateCalculations);
+
+  percentageInputs.forEach(input => {
+    input.addEventListener("input", updateCalculations);
+  });
+
+  calibreInputs.forEach(input => {
+    input.addEventListener("input", updateCalculations);
+  });
+
+  // CONVERTIR LOS DATOS DEL FORMULARIO A VALORES NUMÉRICOS
+  function collectFormData() {
+    const data = {};
+
+    for (const [key, value] of new FormData(form).entries()) {
+      const field = form.elements[key];
+
+      if (field && field.type === "number") {
+        data[key] = value === "" ? null : Number(value);
+      } else {
+        data[key] = value.trim();
+      }
+    }
+
+    return data;
+  }
+
+  // GUARDAR REGISTRO LOCALMENTE
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    updateCalculations();
+
+    if (!form.reportValidity()) {
+      return;
+    }
+
+    const data = collectFormData();
+    const total = data.totalUnidades;
+
+    const maturitySum =
+      data.maduracionVerde +
+      data.maduracionPinto +
+      data.maduracionMaduro;
+
+    if (maturitySum !== total) {
+      document.getElementById("maturity-validation").scrollIntoView({
+        behavior: "smooth",
+        block: "center"
+      });
+      return;
+    }
+
+    // PORCENTAJES QUE SE GUARDARÁN EN LA BASE LOCAL
+    const calculations = {
+      maduracionVerde: percentage(data.maduracionVerde, total),
+      maduracionPinto: percentage(data.maduracionPinto, total),
+      maduracionMaduro: percentage(data.maduracionMaduro, total),
+
+      defectoDanoMecanico: percentage(data.defectoDanoMecanico, total),
+      defectoRusset: percentage(data.defectoRusset, total),
+      defectoMosca: percentage(data.defectoMosca, total),
+      defectoLatex: percentage(data.defectoLatex, total),
+      defectoOtros: percentage(data.defectoOtros, total)
+    };
+
+    const recordId = window.crypto?.randomUUID
+      ? window.crypto.randomUUID()
+      : `MP-${Date.now()}-${Math.floor(Math.random() * 100000)}`;
+
+    const record = {
+      id: recordId,
+      formType: "EVALUACION_RECEPCION_MP",
+      createdAt: new Date().toISOString(),
+      status: "PENDIENTE_SINCRONIZACION",
+      data,
+      calculations
+    };
+
+    try {
+      saveButton.disabled = true;
+      saveButton.textContent = "Guardando…";
+
+      await window.SIGDatabase.savePending(record);
+
+      document.getElementById("save-message").textContent =
+        "Registro guardado correctamente en este dispositivo. Está pendiente de sincronización con Google Sheets.";
+
+      form.reset();
+      setDefaultDateTime();
+      updateCalculations();
+      await refreshStatus();
+
+    } catch (error) {
+      document.getElementById("save-message").textContent =
+        "No se pudo guardar el registro. Verifica el almacenamiento del navegador e inténtalo nuevamente.";
+
+      console.error("Error al guardar evaluación:", error);
+
+    } finally {
+      saveButton.disabled = false;
+      saveButton.textContent = "Guardar registro";
+    }
+  });
+
+  // ESTADO DE CONEXIÓN Y REGISTROS PENDIENTES
+  const syncIcon = document.getElementById("sync-icon");
+  const syncLabel = document.getElementById("sync-label");
+
+  async function refreshStatus() {
+    if (!navigator.onLine) {
+      syncIcon.textContent = "☁";
+      syncLabel.textContent = "Sin conexión";
+      return;
+    }
+
+    let pending = 0;
+
+    try {
+      pending = await window.SIGDatabase.countPending();
+    } catch (error) {
+      console.error("No se pudo consultar la cola local:", error);
+    }
+
+    syncIcon.textContent = pending ? "⇧" : "✓";
+    syncLabel.textContent = pending
+      ? `${pending} pendiente(s)`
+      : "Con conexión";
+  }
+
+  window.addEventListener("online", refreshStatus);
+  window.addEventListener("offline", refreshStatus);
+
+  document.getElementById("sync-status").addEventListener(
+    "click",
+    refreshStatus
+  );
+
+  // INICIALIZACIÓN
+  window.SIGOffline.registerServiceWorker();
+  setDefaultDateTime();
+  updateCalculations();
+  refreshStatus();
 })();
