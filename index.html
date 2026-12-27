@@ -11,6 +11,51 @@
   <button id="sync-status" class="sync-status" type="button" aria-live="polite"><span id="sync-icon">☁</span><span id="sync-label">Comprobando conexión…</span></button>
 </header>
 <main class="container">
+  <!-- INICIO DE SESIÓN -->
+<section id="login-view" class="login-view">
+  <div class="login-card">
+    <div class="login-brand">
+      <span class="brand-mark">AFV</span>
+      <h1>SIG AFV - DIGITAL</h1>
+      <p>Sistema Integral de Gestión</p>
+    </div>
+
+    <form id="login-form">
+      <h2>Iniciar sesión</h2>
+      <p>Ingresa tus credenciales corporativas.</p>
+
+      <label>
+        DNI
+        <input
+          type="text"
+          id="login-dni"
+          name="dni"
+          inputmode="numeric"
+          maxlength="8"
+          placeholder="Ingresa tu DNI"
+          required
+        >
+      </label>
+
+      <label>
+        Contraseña
+        <input
+          type="password"
+          id="login-password"
+          name="password"
+          placeholder="Ingresa tu contraseña"
+          required
+        >
+      </label>
+
+      <p id="login-message" role="status"></p>
+
+      <button type="submit" class="primary-button" id="login-button">
+        INGRESAR
+      </button>
+    </form>
+  </div>
+</section>
   <section id="home-view">
     <section class="welcome"><p class="eyebrow">PLATAFORMA CORPORATIVA</p><h1>Gestión operativa integrada</h1><p>Acceso centralizado a los registros de las áreas de AFV.</p></section>
     <section class="panel"><h2>Áreas del sistema</h2><p class="muted">Los módulos y formatos se habilitarán progresivamente según los documentos y requisitos aprobados por cada área.</p>
