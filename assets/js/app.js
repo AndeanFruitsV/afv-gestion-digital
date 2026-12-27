@@ -407,13 +407,11 @@ if (calibreSum !== total) {
     console.error("No se pudo consultar la cola local:", error);
   }
 
-  if (!navigator.onLine) {
-    syncIcon.textContent = "☁";
-    syncLabel.textContent = pending
-      ? `Sin conexión · ${pending} pendiente(s)`
-      : "Sin conexión";
-    return;
-  }
+ if (!navigator.onLine) {
+  syncIcon.textContent = "☁";
+  syncLabel.textContent = `PRUEBA: ${pending} REGISTROS`;
+  return;
+}
 
   syncIcon.textContent = pending ? "⇧" : "✓";
   syncLabel.textContent = pending
