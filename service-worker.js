@@ -1,4 +1,4 @@
-const CACHE_NAME = "sig-afv-shell-v4";
+const CACHE_NAME = "sig-afv-shell-v5";
 const APP_FILES = [
   "./",
   "./index.html",
@@ -23,15 +23,47 @@ self.addEventListener("activate", event => {
   self.clients.claim();
 });
 
+
 self.addEventListener("fetch", event => {
   if (event.request.method !== "GET") return;
+
+  const url = new URL(event.request.url);
+
+  // Archivos JS y CSS: primero comprobar si hay una versión nueva
+  if (
+    url.pathname.endsWith(".js") ||
+    url.pathname.endsWith(".css")
+  ) {
+    event.respondWith(
+      fetch(event.request)
+        .then(response => {
+          if (response.ok) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then(cache =>
+              cache.put(event.request, copy)
+            );
+          }
+          return response;
+        })
+        .catch(() => caches.match(event.request))
+    );
+    return;
+  }
+
+  // Resto de archivos: utilizar caché y recurrir a internet
   event.respondWith(
     caches.match(event.request).then(cached =>
       cached || fetch(event.request).then(response => {
-        const copy = response.clone();
-        caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy));
+        if (response.ok) {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then(cache =>
+            cache.put(event.request, copy)
+          );
+        }
         return response;
       }).catch(() => caches.match("./index.html"))
     )
   );
+});
+
 });
