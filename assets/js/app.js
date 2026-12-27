@@ -411,14 +411,17 @@ const percentageInputs = [
 
   const saveButton = form.querySelector('button[type="submit"]');
 
-  function openReception() {
-    formats.hidden = true;
-    formView.hidden = false;
-    setDefaultDateTime();
-    updateCalculations();
-    window.scrollTo(0, 0);
-  }
-
+<label>
+  Analista
+  <input
+    type="text"
+    name="analista"
+    id="analista-eval"
+    placeholder="Se completa automáticamente"
+    readonly
+    required
+  >
+</label>
 
 function addCameraLot() {
   const template = document.getElementById("camera-lot-template");
