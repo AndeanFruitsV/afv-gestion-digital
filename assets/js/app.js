@@ -6,6 +6,204 @@
   const formView = document.getElementById("reception-form-view");
   const list = document.getElementById("format-list");
 
+  // ==========================================
+  // AUTENTICACIÓN Y CONTROL DE SESIÓN
+  // ==========================================
+
+  const loginView = document.getElementById("login-view");
+  const loginForm = document.getElementById("login-form");
+  const loginMessage = document.getElementById("login-message");
+  const loginButton = document.getElementById("login-button");
+  const syncStatus = document.getElementById("sync-status");
+
+  const SESSION_KEY = "sig-afv-session";
+
+  // La URL del backend se configurará cuando terminemos
+  // la integración y preparemos el despliegue.
+  const API_URL = "";
+
+  function getLocalSession() {
+    try {
+      return JSON.parse(localStorage.getItem(SESSION_KEY));
+    } catch {
+      return null;
+    }
+  }
+
+  function saveLocalSession(session) {
+    localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+  }
+
+  function clearLocalSession() {
+    localStorage.removeItem(SESSION_KEY);
+  }
+
+  async function apiRequest(payload) {
+    if (!API_URL) {
+      throw new Error("El backend todavía no está configurado.");
+    }
+
+    const response = await fetch(API_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "text/plain;charset=utf-8"
+      },
+      body: JSON.stringify(payload)
+    });
+
+    if (!response.ok) {
+      throw new Error("No se pudo comunicar con el servidor.");
+    }
+
+    return await response.json();
+  }
+
+  function showLogin() {
+    loginView.hidden = false;
+    home.hidden = true;
+    quality.hidden = true;
+
+    if (syncStatus) syncStatus.hidden = true;
+  }
+
+  function showApp() {
+    loginView.hidden = true;
+    home.hidden = false;
+    quality.hidden = true;
+
+    if (syncStatus) syncStatus.hidden = false;
+
+    refreshStatus();
+  }
+
+  // Botón de cierre de sesión
+  const logoutButton = document.createElement("button");
+
+  logoutButton.type = "button";
+  logoutButton.id = "logout-button";
+  logoutButton.textContent = "Cerrar sesión";
+  logoutButton.className = "logout-button";
+
+  const topbar = document.querySelector(".topbar");
+
+  if (topbar) {
+    topbar.appendChild(logoutButton);
+  }
+
+  // INICIO DE SESIÓN
+  loginForm.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    if (!navigator.onLine) {
+      loginMessage.textContent =
+        "Necesitas conexión a internet para iniciar sesión.";
+      return;
+    }
+
+    const dni = document.getElementById("login-dni").value.trim();
+    const password = document.getElementById("login-password").value;
+
+    try {
+      loginButton.disabled = true;
+      loginButton.textContent = "Verificando...";
+      loginMessage.textContent = "";
+
+      const result = await apiRequest({
+        action: "LOGIN",
+        dni,
+        password
+      });
+
+      if (!result.success) {
+        throw new Error(result.message || "No se pudo iniciar sesión.");
+      }
+
+      saveLocalSession({
+        token: result.token,
+        usuario: result.usuario
+      });
+
+      loginForm.reset();
+      showApp();
+
+    } catch (error) {
+      loginMessage.textContent = error.message;
+    } finally {
+      loginButton.disabled = false;
+      loginButton.textContent = "INGRESAR";
+    }
+  });
+
+  // VALIDAR SESIÓN CON EL SERVIDOR
+  async function validateCurrentSession() {
+    const session = getLocalSession();
+
+    if (!session || !session.token || !session.usuario) {
+      clearLocalSession();
+      showLogin();
+      return false;
+    }
+
+    if (!navigator.onLine) {
+      showApp();
+      return true;
+    }
+
+    try {
+      const result = await apiRequest({
+        action: "VALIDAR_SESION",
+        token: session.token
+      });
+
+      if (!result.success) {
+        clearLocalSession();
+        showLogin();
+        loginMessage.textContent =
+          "Tu sesión venció. Inicia sesión nuevamente.";
+        return false;
+      }
+
+      saveLocalSession({
+        token: session.token,
+        usuario: result.usuario
+      });
+
+      showApp();
+      return true;
+
+    } catch (error) {
+      // Si no se puede contactar al servidor,
+      // se conserva la sesión local para trabajar offline.
+      showApp();
+      return true;
+    }
+  }
+
+  // CERRAR SESIÓN SIN BORRAR REGISTROS PENDIENTES
+  logoutButton.addEventListener("click", async () => {
+    const session = getLocalSession();
+
+    if (session && navigator.onLine) {
+      try {
+        await apiRequest({
+          action: "LOGOUT",
+          token: session.token
+        });
+      } catch (error) {
+        console.warn("No se pudo confirmar el cierre en el servidor.");
+      }
+    }
+
+    clearLocalSession();
+    showLogin();
+    loginMessage.textContent = "Sesión cerrada.";
+  });
+
+  // AL RECUPERAR INTERNET, VALIDAR LA SESIÓN
+  window.addEventListener("online", () => {
+    validateCurrentSession();
+  });
+
   // CATÁLOGO DE FORMATOS DE CALIDAD
   const catalog = {
     "materia-prima": {
@@ -431,5 +629,6 @@ if (calibreSum !== total) {
   window.SIGOffline.registerServiceWorker();
   setDefaultDateTime();
   updateCalculations();
-  refreshStatus();
+refreshStatus();
+validateCurrentSession();
 })();
