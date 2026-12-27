@@ -173,3 +173,24 @@ h2 { margin:0 0 8px; font-size:21px; }
     padding: 25px 20px;
   }
 }
+/* BOTÓN CERRAR SESIÓN */
+.logout-button {
+  padding: 9px 16px;
+  border: 1px solid var(--orange);
+  border-radius: 8px;
+  background: #ffffff;
+  color: var(--orange-dark);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  margin-left: 12px;
+}
+
+.logout-button:hover {
+  background: var(--orange);
+  color: #ffffff;
+}
+
+.logout-button[hidden] {
+  display: none !important;
+}
