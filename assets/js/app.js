@@ -150,9 +150,8 @@
   ];
 
   const calibreInputs = [
-    form.elements.calibreMenor300,
-    form.elements.calibreMayor300
-  ];
+  ...document.querySelectorAll(".calibre-count")
+];
 
   const saveButton = form.querySelector('button[type="submit"]');
 
@@ -240,6 +239,26 @@
           : ""
       );
     });
+    // CALCULAR Y VALIDAR PORCENTAJES DE CALIBRES
+const calibreSum = calibreInputs.reduce(
+  (sum, input) => sum + (Number(input.value) || 0),
+  0
+);
+
+const calibreHint = document.getElementById("calibre-validation");
+
+if (calibreHint) {
+  if (!total) {
+    calibreHint.textContent =
+      "La suma de ambos calibres debe coincidir con el total evaluado.";
+  } else if (calibreSum === total) {
+    calibreHint.textContent =
+      `Distribución correcta: ${calibreSum} de ${total} unidades (100 %).`;
+  } else {
+    calibreHint.textContent =
+      `La suma de calibres es ${calibreSum}; debe coincidir con ${total} unidades.`;
+  }
+}
   }
 
   totalInput.addEventListener("input", updateCalculations);
@@ -296,17 +315,23 @@
     }
 
     // PORCENTAJES QUE SE GUARDARÁN EN LA BASE LOCAL
-    const calculations = {
-      maduracionVerde: percentage(data.maduracionVerde, total),
-      maduracionPinto: percentage(data.maduracionPinto, total),
-      maduracionMaduro: percentage(data.maduracionMaduro, total),
+   const calculations = {
+  // PORCENTAJES DE MADURACIÓN
+  maduracionVerde: percentage(data.maduracionVerde, total),
+  maduracionPinto: percentage(data.maduracionPinto, total),
+  maduracionMaduro: percentage(data.maduracionMaduro, total),
 
-      defectoDanoMecanico: percentage(data.defectoDanoMecanico, total),
-      defectoRusset: percentage(data.defectoRusset, total),
-      defectoMosca: percentage(data.defectoMosca, total),
-      defectoLatex: percentage(data.defectoLatex, total),
-      defectoOtros: percentage(data.defectoOtros, total)
-    };
+  // PORCENTAJES DE CALIBRES
+  calibreMenor300: percentage(data.calibreMenor300, total),
+  calibreMayor300: percentage(data.calibreMayor300, total),
+
+  // PORCENTAJES DE DEFECTOS
+  defectoDanoMecanico: percentage(data.defectoDanoMecanico, total),
+  defectoRusset: percentage(data.defectoRusset, total),
+  defectoMosca: percentage(data.defectoMosca, total),
+  defectoLatex: percentage(data.defectoLatex, total),
+  defectoOtros: percentage(data.defectoOtros, total)
+};
 
     const recordId = window.crypto?.randomUUID
       ? window.crypto.randomUUID()
