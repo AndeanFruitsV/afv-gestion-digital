@@ -15,6 +15,7 @@
   const syncStatus = document.getElementById("sync-status");
   const userDisplay = document.getElementById("user-display");
   const datetimeDisplay = document.getElementById("datetime-display");
+  const updateSystemButton = document.getElementById("update-system-button");
   const systemVersionDisplay = document.getElementById("system-version");
   const SESSION_KEY = "sig-afv-session";
 
@@ -97,6 +98,79 @@ if ("serviceWorker" in navigator) {
     updateSystemVersion
   );
 }
+  
+  // ==========================================
+  // ACTUALIZACIÓN MANUAL DEL SISTEMA
+  // ==========================================
+
+  if (updateSystemButton) {
+    updateSystemButton.addEventListener("click", async () => {
+      if (!navigator.onLine) {
+        alert("Necesitas conexión a internet para actualizar el sistema.");
+        return;
+      }
+
+      updateSystemButton.disabled = true;
+      updateSystemButton.textContent = "Buscando actualizaciones...";
+
+      try {
+        const result = await window.SIGOffline.checkForUpdates();
+
+        if (!result.success) {
+          throw new Error(result.message);
+        }
+
+        const registration = await navigator.serviceWorker.ready;
+
+        // Si existe una nueva versión descargándose, esperar su activación.
+        let installingWorker = registration.installing;
+
+        if (installingWorker) {
+          updateSystemButton.textContent = "Descargando actualización...";
+
+          await new Promise((resolve, reject) => {
+            const timeout = setTimeout(() => {
+              reject(new Error("La actualización está demorando demasiado."));
+            }, 60000);
+
+            installingWorker.addEventListener("statechange", () => {
+              if (installingWorker.state === "activated") {
+                clearTimeout(timeout);
+                resolve();
+              }
+
+              if (installingWorker.state === "redundant") {
+                clearTimeout(timeout);
+                reject(new Error("No se pudo instalar la actualización."));
+              }
+            });
+          });
+
+          updateSystemButton.textContent = "Actualizando...";
+          location.reload();
+          return;
+        }
+
+        updateSystemButton.textContent = "Sistema actualizado";
+
+        await updateSystemVersion();
+
+        setTimeout(() => {
+          updateSystemButton.textContent = "↻ Actualizar sistema";
+          updateSystemButton.disabled = false;
+        }, 3000);
+
+      } catch (error) {
+        console.error("Error al actualizar el sistema:", error);
+
+        alert(error.message || "No se pudo actualizar el sistema.");
+
+        updateSystemButton.textContent = "↻ Actualizar sistema";
+        updateSystemButton.disabled = false;
+      }
+    });
+  }
+
   function saveLocalSession(session) {
     localStorage.setItem(SESSION_KEY, JSON.stringify(session));
   }
