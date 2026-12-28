@@ -273,3 +273,10 @@ h2 { margin:0 0 8px; font-size:21px; }
 .logout-button[hidden] {
   display: none !important;
 }
+.login-logo {
+  width: 90px;
+  height: 90px;
+  object-fit: contain;
+  display: block;
+  margin: 0 auto 12px;
+}
