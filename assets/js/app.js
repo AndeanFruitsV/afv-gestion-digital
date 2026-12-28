@@ -410,19 +410,22 @@ const percentageInputs = [
 ];
 
   const saveButton = form.querySelector('button[type="submit"]');
+  // ABRIR FORMULARIO DE RECEPCIÓN DE MATERIA PRIMA
+function openReception() {
+  formats.hidden = true;
+  formView.hidden = false;
 
-<label>
-  Analista
-  <input
-    type="text"
-    name="analista"
-    id="analista-eval"
-    placeholder="Se completa automáticamente"
-    readonly
-    required
-  >
-</label>
+  setDefaultDateTime();
 
+  const session = getLocalSession();
+
+  document.getElementById("analista-eval").value =
+    session?.usuario?.nombre || "";
+
+  updateCalculations();
+
+  window.scrollTo(0, 0);
+}
 function addCameraLot() {
   const template = document.getElementById("camera-lot-template");
   const container = document.getElementById("camera-lots-container");
