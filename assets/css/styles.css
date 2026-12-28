@@ -190,7 +190,75 @@ h2 { margin:0 0 8px; font-size:21px; }
   background: var(--orange);
   color: #ffffff;
 }
+/* =====================================
+   BARRA SUPERIOR: USUARIO Y FECHA/HORA
+===================================== */
 
+.topbar-info {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.user-info,
+.datetime-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.topbar-icon {
+  font-size: 17px;
+}
+
+#user-display {
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#datetime-display {
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+@media (max-width: 900px) {
+  .topbar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .topbar-info {
+    width: 100%;
+    justify-content: flex-start;
+    gap: 12px;
+  }
+}
+
+@media (max-width: 520px) {
+  .topbar-info {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .user-info,
+  .datetime-info {
+    white-space: normal;
+  }
+
+  #user-display {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+}
 .logout-button[hidden] {
   display: none !important;
 }
