@@ -7,8 +7,35 @@
 </head>
 <body>
 <header class="topbar">
-  <a class="brand" href="./" id="brand-home"><span class="brand-mark">AFV</span><span><strong>SIG AFV - DIGITAL</strong><small>Sistema Integral de Gestión</small></span></a>
-  <button id="sync-status" class="sync-status" type="button" aria-live="polite"><span id="sync-icon">☁</span><span id="sync-label">Comprobando conexión…</span></button>
+
+  <a class="brand" href="./" id="brand-home">
+    <span class="brand-mark">AFV</span>
+    <span>
+      <strong>SIG AFV - DIGITAL</strong>
+      <small>Sistema Integral de Gestión</small>
+    </span>
+  </a>
+
+  <div class="topbar-info">
+
+    <button id="sync-status" class="sync-status"
+      type="button" aria-live="polite">
+      <span id="sync-icon">☁</span>
+      <span id="sync-label">Comprobando conexión…</span>
+    </button>
+
+    <div class="user-info">
+      <span class="topbar-icon">👤</span>
+      <span id="user-display">Usuario</span>
+    </div>
+
+    <div class="datetime-info">
+      <span class="topbar-icon">🕒</span>
+      <span id="datetime-display">Cargando fecha y hora…</span>
+    </div>
+
+  </div>
+
 </header>
 <main class="container">
   <!-- INICIO DE SESIÓN -->
