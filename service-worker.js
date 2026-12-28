@@ -1,4 +1,4 @@
-const CACHE_NAME = "sig-afv-shell-v1.8.2";
+const CACHE_NAME = "sig-afv-shell-v1.8.3";
 const APP_FILES = [
   "./",
   "./index.html",
