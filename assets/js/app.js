@@ -15,6 +15,7 @@
   const syncStatus = document.getElementById("sync-status");
   const userDisplay = document.getElementById("user-display");
   const datetimeDisplay = document.getElementById("datetime-display");
+  const systemVersionDisplay = document.getElementById("system-version");
   const SESSION_KEY = "sig-afv-session";
 
   // La URL del backend se configurará cuando terminemos
@@ -61,6 +62,41 @@ function updateDateTime() {
 // Mostrar la hora inmediatamente y actualizar cada segundo.
 updateDateTime();
 setInterval(updateDateTime, 1000);
+  // ==========================================
+// VERSION DEL SISTEMA - SERVICE WORKER
+// ==========================================
+
+async function updateSystemVersion() {
+  if (!systemVersionDisplay || !("caches" in window)) return;
+
+  try {
+    const cacheNames = await caches.keys();
+
+    const versions = cacheNames.filter(name =>
+      name.startsWith("sig-afv-shell-v")
+    );
+
+    if (versions.length > 0) {
+      const activeCache = versions[versions.length - 1];
+
+      systemVersionDisplay.textContent =
+        activeCache.replace("sig-afv-shell-", "v");
+    }
+  } catch (error) {
+    console.error("No se pudo obtener la versión del sistema:", error);
+  }
+}
+
+updateSystemVersion();
+
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.ready.then(updateSystemVersion);
+
+  navigator.serviceWorker.addEventListener(
+    "controllerchange",
+    updateSystemVersion
+  );
+}
   function saveLocalSession(session) {
     localStorage.setItem(SESSION_KEY, JSON.stringify(session));
   }
