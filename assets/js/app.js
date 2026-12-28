@@ -114,18 +114,19 @@ if ("serviceWorker" in navigator) {
       updateSystemButton.textContent = "Buscando actualizaciones...";
 
       try {
+        const registration = await navigator.serviceWorker.ready;
+        const previousActive = registration.active;
+        const previousController = navigator.serviceWorker.controller;
+
         const result = await window.SIGOffline.checkForUpdates();
 
         if (!result.success) {
           throw new Error(result.message);
         }
 
-        const registration = await navigator.serviceWorker.ready;
+        let worker = registration.installing;
 
-        // Si existe una nueva versión descargándose, esperar su activación.
-        let installingWorker = registration.installing;
-
-        if (installingWorker) {
+        if (worker) {
           updateSystemButton.textContent = "Descargando actualización...";
 
           await new Promise((resolve, reject) => {
@@ -133,20 +134,43 @@ if ("serviceWorker" in navigator) {
               reject(new Error("La actualización está demorando demasiado."));
             }, 60000);
 
-            installingWorker.addEventListener("statechange", () => {
-              if (installingWorker.state === "activated") {
+            function checkState() {
+              if (worker.state === "activated") {
                 clearTimeout(timeout);
                 resolve();
-              }
-
-              if (installingWorker.state === "redundant") {
+              } else if (worker.state === "redundant") {
                 clearTimeout(timeout);
                 reject(new Error("No se pudo instalar la actualización."));
               }
-            });
-          });
+            }
 
+            worker.addEventListener("statechange", checkState);
+            checkState();
+          });
+        }
+
+        // Comprobar si realmente se activó una versión nueva.
+        if (registration.active !== previousActive) {
           updateSystemButton.textContent = "Actualizando...";
+
+          // Esperar a que la nueva versión controle esta página.
+          if (
+            navigator.serviceWorker.controller === previousController
+          ) {
+            await new Promise(resolve => {
+              const timeout = setTimeout(resolve, 10000);
+
+              navigator.serviceWorker.addEventListener(
+                "controllerchange",
+                () => {
+                  clearTimeout(timeout);
+                  resolve();
+                },
+                { once: true }
+              );
+            });
+          }
+
           location.reload();
           return;
         }
