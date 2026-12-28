@@ -13,7 +13,8 @@
   const loginMessage = document.getElementById("login-message");
   const loginButton = document.getElementById("login-button");
   const syncStatus = document.getElementById("sync-status");
-
+  const userDisplay = document.getElementById("user-display");
+  const datetimeDisplay = document.getElementById("datetime-display");
   const SESSION_KEY = "sig-afv-session";
 
   // La URL del backend se configurará cuando terminemos
@@ -27,7 +28,39 @@
       return null;
     }
   }
+// ==========================================
+// USUARIO ACTIVO Y RELOJ EN TIEMPO REAL
+// ==========================================
 
+function updateTopbarUser() {
+  const session = getLocalSession();
+
+  if (userDisplay) {
+    userDisplay.textContent =
+      session?.usuario?.nombre || "Sin sesión";
+  }
+}
+
+function updateDateTime() {
+  if (!datetimeDisplay) return;
+
+  const now = new Date();
+
+  datetimeDisplay.textContent = new Intl.DateTimeFormat("es-PE", {
+    timeZone: "America/Lima",
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: false
+  }).format(now);
+}
+
+// Mostrar la hora inmediatamente y actualizar cada segundo.
+updateDateTime();
+setInterval(updateDateTime, 1000);
   function saveLocalSession(session) {
     localStorage.setItem(SESSION_KEY, JSON.stringify(session));
   }
@@ -63,6 +96,8 @@ function showLogin() {
 
   if (syncStatus) syncStatus.hidden = true;
   logoutButton.hidden = true;
+
+  updateTopbarUser();
 }
 
 function showApp() {
@@ -73,6 +108,7 @@ function showApp() {
   if (syncStatus) syncStatus.hidden = false;
   logoutButton.hidden = false;
 
+  updateTopbarUser();
   refreshStatus();
 }
 
