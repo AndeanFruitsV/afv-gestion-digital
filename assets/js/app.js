@@ -410,6 +410,21 @@ const percentageInputs = [
 ];
 
   const saveButton = form.querySelector('button[type="submit"]');
+  function openReception() {
+  formats.hidden = true;
+  formView.hidden = false;
+
+  setDefaultDateTime();
+
+  const session = getLocalSession();
+
+  document.getElementById("analista-eval").value =
+    session?.usuario?.nombre || "";
+
+  updateCalculations();
+
+  window.scrollTo(0, 0);
+}
   // ABRIR FORMULARIO DE RECEPCIÓN DE MATERIA PRIMA
 function openReception() {
   formats.hidden = true;
